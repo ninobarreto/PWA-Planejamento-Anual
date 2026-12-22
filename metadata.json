@@ -1,0 +1,6 @@
+{
+  "name": "Planejamento Anual",
+  "description": "Organize seu ano inteiro em Desenvolvimento pessoal, Fitness, Lazer e Gestão pessoal, direto no seu aparelho e sem cadastro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
