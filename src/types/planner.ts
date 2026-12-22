@@ -171,5 +171,6 @@ export interface YearData {
 export interface PlannerDatabase {
   version: number;
   selectedYear: number;
+  userCleared?: boolean;
   years: Record<string, YearData>;
 }

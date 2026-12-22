@@ -179,7 +179,10 @@ export default function App() {
       confirmLabel: 'Remover exemplos',
       destructive: true,
       onConfirm: () => {
-        mutateYear((cur) => removeExampleItemsFromYear(cur));
+        setDb((prev) => ({
+          ...updateYearData(prev, prev.selectedYear, (cur) => removeExampleItemsFromYear(cur)),
+          userCleared: true,
+        }));
         setConfirmState(null);
         showToast('Itens [Exemplo] removidos.');
       },
@@ -241,7 +244,7 @@ export default function App() {
       confirmLabel: 'Limpar tudo',
       destructive: true,
       onConfirm: () => {
-        setDb(createEmptyDatabase(new Date().getFullYear()));
+        setDb(createEmptyDatabase(new Date().getFullYear(), true));
         setConfirmState(null);
         showToast('Dados apagados. O aplicativo voltou ao estado vazio.');
       },

@@ -1,7 +1,8 @@
+import {buildExampleYearData} from '../data/examples';
 import {MonthlyReview, PlannerDatabase, YearData} from '../types/planner';
 
 export const STORAGE_KEY = 'planejamento_anual_v1';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export function createEmptyMonthlyReview(): MonthlyReview {
   return {
@@ -34,11 +35,26 @@ export function createEmptyYearData(): YearData {
   };
 }
 
-export function createEmptyDatabase(year = new Date().getFullYear()): PlannerDatabase {
+export function createEmptyDatabase(
+  year = new Date().getFullYear(),
+  userCleared = false,
+): PlannerDatabase {
   return {
     version: SCHEMA_VERSION,
     selectedYear: year,
+    userCleared,
     years: {},
+  };
+}
+
+export function createSeededExampleDatabase(year = new Date().getFullYear()): PlannerDatabase {
+  return {
+    version: SCHEMA_VERSION,
+    selectedYear: year,
+    userCleared: false,
+    years: {
+      [String(year)]: buildExampleYearData(year),
+    },
   };
 }
 
@@ -66,20 +82,28 @@ export function updateYearData(
 export function loadDatabase(): PlannerDatabase {
   const currentYear = new Date().getFullYear();
   if (typeof window === 'undefined') {
-    return createEmptyDatabase(currentYear);
+    return createSeededExampleDatabase(currentYear);
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return createEmptyDatabase(currentYear);
+      return createSeededExampleDatabase(currentYear);
     }
     const parsed = JSON.parse(raw);
     if (!isValidDatabase(parsed)) {
-      return createEmptyDatabase(currentYear);
+      return createSeededExampleDatabase(currentYear);
     }
-    return sanitizeDatabase(parsed, currentYear);
+    const sanitized = sanitizeDatabase(parsed, currentYear);
+    const totalAllYears = Object.values(sanitized.years).reduce(
+      (sum, y) => sum + countAllItemsInYear(y),
+      0,
+    );
+    if (totalAllYears === 0 && !sanitized.userCleared) {
+      return createSeededExampleDatabase(sanitized.selectedYear);
+    }
+    return sanitized;
   } catch {
-    return createEmptyDatabase(currentYear);
+    return createSeededExampleDatabase(currentYear);
   }
 }
 
@@ -141,6 +165,7 @@ export function sanitizeDatabase(input: PlannerDatabase, fallbackYear: number): 
   return {
     version: SCHEMA_VERSION,
     selectedYear,
+    userCleared: Boolean(input.userCleared),
     years,
   };
 }
